@@ -8,20 +8,21 @@ const LOOK_SENSITIVITY := 0.003
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var hud: Node
 var camera: Camera3D
+var camera_arm: SpringArm3D
 var aiming := false
 var hud_connected := false
 
 func _ready() -> void:
-    camera = get_node_or_null("Camera3D")
+    camera_arm = get_node_or_null("CameraArm") as SpringArm3D
+    camera = camera_arm.get_node_or_null("Camera3D") if camera_arm else find_child("Camera3D", true, false) as Camera3D
     _connect_hud()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         rotate_y(-event.relative.x * LOOK_SENSITIVITY)
-        if camera:
-            camera.rotate_x(-event.relative.y * LOOK_SENSITIVITY)
-            camera.rotation.x = clamp(camera.rotation.x, -1.45, 1.45)
+        if camera_arm:
+            camera_arm.rotation.x = clamp(camera_arm.rotation.x - event.relative.y * LOOK_SENSITIVITY, -0.75, 0.55)
     if event.is_action_pressed("ui_cancel"):
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -64,9 +65,8 @@ func _physics_process(delta: float) -> void:
             var look_delta: Vector2 = hud.consume_look_delta()
             if look_delta.length_squared() > 0.0:
                 rotate_y(-look_delta.x * LOOK_SENSITIVITY)
-                if camera:
-                    camera.rotate_x(-look_delta.y * LOOK_SENSITIVITY)
-                    camera.rotation.x = clamp(camera.rotation.x, -1.45, 1.45)
+                if camera_arm:
+                    camera_arm.rotation.x = clamp(camera_arm.rotation.x - look_delta.y * LOOK_SENSITIVITY, -0.75, 0.55)
 
     if jump_now and is_on_floor():
         velocity.y = JUMP_VELOCITY
