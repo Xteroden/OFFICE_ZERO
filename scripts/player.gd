@@ -90,6 +90,8 @@ func _physics_process(delta: float) -> void:
         velocity.z = move_toward(velocity.z, 0.0, speed * 4.0 * delta)
 
     move_and_slide()
+    if hud and is_instance_valid(hud) and hud.has_method("set_player_debug"):
+        hud.set_player_debug(velocity, hud_connected)
 
 func _on_fire_pressed() -> void:
     pass
