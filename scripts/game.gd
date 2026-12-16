@@ -162,17 +162,53 @@ func _building(pos: Vector3, size: Vector3, tint: Color = Color(0.48, 0.49, 0.46
 func _build_player() -> void:
     player = CharacterBody3D.new()
     player.position = Vector3(0, 2, 8)
+
     var collision := CollisionShape3D.new()
     var capsule := CapsuleShape3D.new()
     capsule.height = 1.8
     capsule.radius = 0.35
     collision.shape = capsule
     player.add_child(collision)
+
+    # Temporary visible operative model; replaceable with a detailed character asset.
+    var body := MeshInstance3D.new()
+    var body_mesh := CapsuleMesh.new()
+    body_mesh.radius = 0.32
+    body_mesh.height = 1.55
+    body.mesh = body_mesh
+    body.position.y = 0.02
+    var body_mat := StandardMaterial3D.new()
+    body_mat.albedo_color = Color(0.12, 0.17, 0.19)
+    body_mat.roughness = 0.86
+    body.material_override = body_mat
+    player.add_child(body)
+
+    var head := MeshInstance3D.new()
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.19
+    head_mesh.height = 0.38
+    head.mesh = head_mesh
+    head.position.y = 0.91
+    var head_mat := StandardMaterial3D.new()
+    head_mat.albedo_color = Color(0.48, 0.39, 0.32)
+    head_mat.roughness = 0.92
+    head.material_override = head_mat
+    player.add_child(head)
+
+    var camera_arm := SpringArm3D.new()
+    camera_arm.name = "CameraArm"
+    camera_arm.position = Vector3(0, 1.35, 0)
+    camera_arm.spring_length = 4.2
+    camera_arm.margin = 0.18
+    camera_arm.collision_mask = 1
+    player.add_child(camera_arm)
+
     var camera := Camera3D.new()
-    camera.position.y = 0.65
+    camera.position = Vector3.ZERO
     camera.current = true
-    camera.fov = 82.0
-    player.add_child(camera)
+    camera.fov = 76.0
+    camera_arm.add_child(camera)
+
     player.set_script(load("res://scripts/player.gd"))
     add_child(player)
 
