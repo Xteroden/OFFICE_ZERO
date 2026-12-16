@@ -60,13 +60,17 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
     var screen := get_viewport().get_visible_rect().size
+    if screen.x <= 0.0 or screen.y <= 0.0:
+        return
+
     if event is InputEventScreenTouch:
         if event.pressed:
-            if event.position.x < screen.x * 0.43 and event.position.y > screen.y * 0.48 and joystick_finger == -1:
+            # Capture one finger anywhere in the lower-left control zone.
+            if joystick_finger == -1 and event.position.x < screen.x * 0.48 and event.position.y > screen.y * 0.38:
                 joystick_finger = event.index
                 joystick_base = Vector2(92.0, screen.y - 94.0)
                 _update_joystick(event.position)
-            elif event.position.x > screen.x * 0.43 and event.position.y > screen.y * 0.20 and look_finger == -1:
+            elif look_finger == -1 and event.position.x >= screen.x * 0.42 and event.position.y > screen.y * 0.18:
                 look_finger = event.index
                 look_last = event.position
         else:
@@ -76,6 +80,7 @@ func _input(event: InputEvent) -> void:
                 _reset_joystick()
             if event.index == look_finger:
                 look_finger = -1
+
     elif event is InputEventScreenDrag:
         if event.index == joystick_finger:
             _update_joystick(event.position)
