@@ -1,0 +1,1 @@
+Rebuild trigger for OFFICE_ZERO Android APK.
