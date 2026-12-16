@@ -18,13 +18,23 @@ func _build_city() -> void:
     ground.material_override = mat
     add_child(ground)
 
+    # The visual floor needs a matching physics body, otherwise the player falls forever.
+    var floor_body := StaticBody3D.new()
+    floor_body.position.y = -0.5
+    var floor_collision := CollisionShape3D.new()
+    var floor_shape := BoxShape3D.new()
+    floor_shape.size = Vector3(220, 1, 220)
+    floor_collision.shape = floor_shape
+    floor_body.add_child(floor_collision)
+    add_child(floor_body)
+
     for i in range(-4, 5):
         _building(Vector3(i * 22, 0, -42), Vector3(15, randf_range(18, 34), 12))
         _building(Vector3(i * 22, 0, 42), Vector3(15, randf_range(14, 28), 12))
     _building(Vector3(0, 0, -82), Vector3(42, 30, 20))
-    _building(Vector3(0, 0, -82), Vector3(34, 34, 14), Color(0.34,0.35,0.34))
+    _building(Vector3(0, 0, -82), Vector3(34, 34, 14), Color(0.34, 0.35, 0.34))
 
-func _building(pos: Vector3, size: Vector3, tint: Color = Color(0.48,0.49,0.46)) -> void:
+func _building(pos: Vector3, size: Vector3, tint: Color = Color(0.48, 0.49, 0.46)) -> void:
     var body := MeshInstance3D.new()
     var mesh := BoxMesh.new()
     mesh.size = size
@@ -34,6 +44,16 @@ func _building(pos: Vector3, size: Vector3, tint: Color = Color(0.48,0.49,0.46))
     material.albedo_color = tint
     body.material_override = material
     add_child(body)
+
+    # Add matching collision so buildings are solid in the world.
+    var solid := StaticBody3D.new()
+    solid.position = body.position
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    collision.shape = shape
+    solid.add_child(collision)
+    add_child(solid)
 
 func _build_player() -> void:
     player = CharacterBody3D.new()
