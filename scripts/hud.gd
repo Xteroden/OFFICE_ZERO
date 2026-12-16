@@ -36,6 +36,9 @@ var joystick_base: Vector2
 var joystick_knob: Control
 var aim_button: Button
 var action_buttons: Array[Control] = []
+var action_button_callbacks: Array[Callable] = []
+var action_touch_finger := -1
+var action_touch_callback: Callable = Callable()
 
 const PANEL := Color(0.025, 0.045, 0.065, 0.90)
 const PANEL_LINE := Color(0.12, 0.62, 0.72, 0.72)
@@ -76,6 +79,14 @@ func _input(event: InputEvent) -> void:
 
     if event is InputEventScreenTouch:
         if event.pressed:
+            # Handle action buttons directly in the touch input path. This avoids
+            # relying on Control mouse emulation for Android multi-touch.
+            var button_index := _action_button_index_at(event.position)
+            if button_index >= 0 and action_touch_finger == -1:
+                action_touch_finger = event.index
+                action_touch_callback = action_button_callbacks[button_index]
+                get_viewport().set_input_as_handled()
+                return
             # Capture one finger anywhere in the lower-left control zone.
             if joystick_finger == -1 and event.position.x < screen.x * 0.48 and event.position.y > screen.y * 0.38:
                 joystick_finger = event.index
@@ -85,6 +96,13 @@ func _input(event: InputEvent) -> void:
                 look_finger = event.index
                 look_last = event.position
         else:
+            if event.index == action_touch_finger:
+                action_touch_finger = -1
+                if action_touch_callback.is_valid():
+                    action_touch_callback.call()
+                action_touch_callback = Callable()
+                get_viewport().set_input_as_handled()
+                return
             if event.index == joystick_finger:
                 joystick_finger = -1
                 move_vector = Vector2.ZERO
@@ -99,11 +117,15 @@ func _input(event: InputEvent) -> void:
             look_delta += event.position - look_last
             look_last = event.position
 
-func _is_action_button_at(position: Vector2) -> bool:
-    for control in action_buttons:
+func _action_button_index_at(position: Vector2) -> int:
+    for i in range(action_buttons.size()):
+        var control := action_buttons[i]
         if is_instance_valid(control) and control.get_global_rect().has_point(position):
-            return true
-    return false
+            return i
+    return -1
+
+func _is_action_button_at(position: Vector2) -> bool:
+    return _action_button_index_at(position) >= 0
 
 func _update_joystick(position: Vector2) -> void:
     var offset := position - joystick_base
@@ -347,6 +369,7 @@ func _make_button(root: Control, caption: String, offset: Vector2, diameter: int
     button.pressed.connect(callback)
     root.add_child(button)
     action_buttons.append(button)
+    action_button_callbacks.append(callback)
     return button
 
 func _on_sprint() -> void:
