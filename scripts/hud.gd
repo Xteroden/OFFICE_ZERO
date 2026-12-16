@@ -20,6 +20,9 @@ var monitor_frame: Label
 var monitor_ram: Label
 var monitor_objects: Label
 var monitor_timer := 0.0
+var debug_label: Label
+var player_velocity := Vector3.ZERO
+var player_found := false
 
 var move_vector := Vector2.ZERO
 var joystick_finger := -1
@@ -44,6 +47,12 @@ func _ready() -> void:
     _refresh_stats()
 
 func _process(delta: float) -> void:
+    if is_instance_valid(debug_label):
+        debug_label.text = "HUD %s  TOUCH %s  MOVE %+.2f / %+.2f  VEL %+.2f / %+.2f" % [
+            "OK" if player_found else "NO PLAYER",
+            "ACTIVE" if joystick_finger != -1 else "—",
+            move_vector.x, move_vector.y, player_velocity.x, player_velocity.z
+        ]
     monitor_timer += delta
     if monitor_timer < 0.25:
         return
@@ -102,6 +111,10 @@ func _reset_joystick() -> void:
 
 func get_move_vector() -> Vector2:
     return move_vector
+
+func set_player_debug(value: Vector3, found: bool) -> void:
+    player_velocity = value
+    player_found = found
 
 func consume_look_delta() -> Vector2:
     var result := look_delta
@@ -271,6 +284,17 @@ func _build_hud() -> void:
         reticle.add_child(mark)
 
     _build_joystick(root)
+    var debug_panel := _panel(root, Rect2(0, -126, 360, 42), 8)
+    debug_panel.anchor_left = 0.5
+    debug_panel.anchor_right = 0.5
+    debug_panel.anchor_top = 1.0
+    debug_panel.anchor_bottom = 1.0
+    debug_panel.offset_left = -180
+    debug_panel.offset_right = 180
+    debug_panel.offset_top = -126
+    debug_panel.offset_bottom = -84
+    debug_label = _label("HUD WAITING FOR PLAYER", 9, CYAN)
+    debug_panel.add_child(debug_label)
     _make_button(root, "FIRE", Vector2(-94, -166), 72, _on_fire)
     aim_button = _make_button(root, "AIM", Vector2(-174, -246), 62, _on_aim)
     _make_button(root, "JUMP", Vector2(-94, -246), 62, func(): jump_requested = true)
