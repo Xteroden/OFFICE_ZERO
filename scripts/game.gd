@@ -12,25 +12,35 @@ func _ready() -> void:
 func _setup_atmosphere() -> void:
     var world := WorldEnvironment.new()
     var environment := Environment.new()
-    environment.background_mode = Environment.BG_COLOR
-    environment.background_color = Color(0.025, 0.045, 0.065)
+    environment.background_mode = Environment.BG_SKY
+    var sky := Sky.new()
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color(0.10, 0.25, 0.40)
+    sky_material.sky_horizon_color = Color(0.48, 0.62, 0.70)
+    sky_material.ground_bottom_color = Color(0.07, 0.09, 0.10)
+    sky_material.ground_horizon_color = Color(0.32, 0.39, 0.42)
+    sky.sky_material = sky_material
+    environment.sky = sky
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     environment.ambient_light_color = Color(0.34, 0.43, 0.50)
-    environment.ambient_light_energy = 0.65
+    environment.ambient_light_energy = 0.82
+    environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+    environment.ssr_enabled = false
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     environment.glow_enabled = true
-    environment.glow_intensity = 0.35
+    environment.glow_intensity = 0.28
     environment.glow_strength = 0.55
     environment.fog_enabled = true
     environment.fog_light_color = Color(0.19, 0.27, 0.32)
-    environment.fog_density = 0.006
+    environment.fog_density = 0.0035
     world.environment = environment
     add_child(world)
 
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48, -28, 0)
     sun.light_color = Color(0.72, 0.83, 0.92)
-    sun.light_energy = 1.15
+    sun.light_energy = 1.35
+    sun.light_angular_distance = 0.7
     sun.shadow_enabled = true
     sun.directional_shadow_max_distance = 65.0
     add_child(sun)
@@ -60,6 +70,77 @@ func _build_city() -> void:
         _building(Vector3(i * 22, 0, 42), Vector3(15, randf_range(14, 28), 12))
     _building(Vector3(0, 0, -82), Vector3(42, 30, 20), Color(0.24, 0.29, 0.31))
     _building(Vector3(0, 0, -82), Vector3(34, 34, 14), Color(0.17, 0.22, 0.25))
+    _add_city_details()
+
+func _add_city_details() -> void:
+    # Sidewalks and curbs along the main avenue.
+    for side in [-1.0, 1.0]:
+        var sidewalk := MeshInstance3D.new()
+        var sidewalk_mesh := BoxMesh.new()
+        sidewalk_mesh.size = Vector3(5.0, 0.24, 190.0)
+        sidewalk.mesh = sidewalk_mesh
+        sidewalk.position = Vector3(side * 13.0, -0.13, -38.0)
+        var pavement := StandardMaterial3D.new()
+        pavement.albedo_color = Color(0.34, 0.37, 0.38)
+        pavement.roughness = 0.92
+        sidewalk.material_override = pavement
+        add_child(sidewalk)
+        var curb := MeshInstance3D.new()
+        var curb_mesh := BoxMesh.new()
+        curb_mesh.size = Vector3(0.28, 0.42, 190.0)
+        curb.mesh = curb_mesh
+        curb.position = Vector3(side * 10.45, 0.02, -38.0)
+        curb.material_override = pavement
+        add_child(curb)
+
+    # Repeating street lamps with visible poles and light heads.
+    for z in range(-112, 38, 22):
+        for side in [-1.0, 1.0]:
+            var pole := MeshInstance3D.new()
+            var pole_mesh := CylinderMesh.new()
+            pole_mesh.top_radius = 0.055
+            pole_mesh.bottom_radius = 0.085
+            pole_mesh.height = 6.2
+            pole.mesh = pole_mesh
+            pole.position = Vector3(side * 11.8, 3.1, float(z))
+            var metal := StandardMaterial3D.new()
+            metal.albedo_color = Color(0.12, 0.16, 0.18)
+            metal.metallic = 0.72
+            metal.roughness = 0.34
+            pole.material_override = metal
+            add_child(pole)
+            var arm := MeshInstance3D.new()
+            var arm_mesh := BoxMesh.new()
+            arm_mesh.size = Vector3(1.0, 0.07, 0.10)
+            arm.mesh = arm_mesh
+            arm.position = Vector3(side * 11.35, 6.05, float(z))
+            arm.material_override = metal
+            add_child(arm)
+            var lamp := MeshInstance3D.new()
+            var lamp_mesh := BoxMesh.new()
+            lamp_mesh.size = Vector3(0.34, 0.12, 0.25)
+            lamp.mesh = lamp_mesh
+            lamp.position = Vector3(side * 10.9, 5.98, float(z))
+            var lamp_mat := StandardMaterial3D.new()
+            lamp_mat.albedo_color = Color(0.72, 0.84, 0.90)
+            lamp_mat.emission_enabled = true
+            lamp_mat.emission = Color(0.48, 0.70, 0.90)
+            lamp_mat.emission_energy_multiplier = 0.65
+            lamp.material_override = lamp_mat
+            add_child(lamp)
+
+    # Road edge markings and pedestrian crossing near the starting area.
+    var marking_mat := StandardMaterial3D.new()
+    marking_mat.albedo_color = Color(0.78, 0.80, 0.76)
+    marking_mat.roughness = 0.82
+    for i in range(7):
+        var stripe := MeshInstance3D.new()
+        var stripe_mesh := BoxMesh.new()
+        stripe_mesh.size = Vector3(1.15, 0.025, 5.2)
+        stripe.mesh = stripe_mesh
+        stripe.position = Vector3(-5.4 + i * 1.8, 0.015, 13.0)
+        stripe.material_override = marking_mat
+        add_child(stripe)
 
 func _building(pos: Vector3, size: Vector3, tint: Color = Color(0.48, 0.49, 0.46)) -> void:
     var body := MeshInstance3D.new()
