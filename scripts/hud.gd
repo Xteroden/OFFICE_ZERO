@@ -10,6 +10,11 @@ var health_bar: ProgressBar
 var armor_bar: ProgressBar
 var stats_label: Label
 var xp_value_label: Label
+var monitor_fps: Label
+var monitor_frame: Label
+var monitor_ram: Label
+var monitor_objects: Label
+var monitor_timer := 0.0
 
 const PANEL := Color(0.025, 0.045, 0.065, 0.90)
 const PANEL_LINE := Color(0.12, 0.62, 0.72, 0.72)
@@ -19,7 +24,59 @@ const WHITE := Color(0.94, 0.97, 1.0)
 
 func _ready() -> void:
     _build_hud()
+    _build_monitor()
     _refresh_stats()
+
+func _process(delta: float) -> void:
+    monitor_timer += delta
+    if monitor_timer < 0.25:
+        return
+    monitor_timer = 0.0
+    var fps := Engine.get_frames_per_second()
+    var frame_ms := 1000.0 / maxf(float(fps), 1.0)
+    var ram_mb := float(OS.get_static_memory_usage()) / 1048576.0
+    var objects := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)
+    if is_instance_valid(monitor_fps):
+        monitor_fps.text = "%d" % fps
+        monitor_frame.text = "%.1f ms" % frame_ms
+        monitor_ram.text = "%.0f MB" % ram_mb
+        monitor_objects.text = "%d" % objects
+
+func _build_monitor() -> void:
+    var root := get_child(0) as Control
+    if root == null:
+        return
+    var panel := _panel(root, Rect2(0, 18, 452, 62), 12)
+    panel.anchor_left = 0.5
+    panel.anchor_right = 0.5
+    panel.offset_left = -226
+    panel.offset_right = 226
+    var row := HBoxContainer.new()
+    row.alignment = BoxContainer.ALIGNMENT_CENTER
+    row.add_theme_constant_override("separation", 20)
+    panel.add_child(row)
+    row.add_child(_label("PERFORMANCE", 9, MUTED))
+    _add_metric(row, "FPS", "—", "fps")
+    _add_metric(row, "FRAME", "—", "ms")
+    _add_metric(row, "RAM", "—", "MB")
+    _add_metric(row, "OBJECTS", "—", "count")
+
+func _add_metric(parent: Control, caption: String, initial: String, metric: String) -> void:
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation", 0)
+    column.add_child(_label(caption, 8, MUTED))
+    var value := _label(initial, 13, CYAN)
+    column.add_child(value)
+    parent.add_child(column)
+    match metric:
+        "fps":
+            monitor_fps = value
+        "ms":
+            monitor_frame = value
+        "MB":
+            monitor_ram = value
+        "count":
+            monitor_objects = value
 
 func _panel(parent: Control, rect: Rect2, radius: int = 13) -> PanelContainer:
     var panel := PanelContainer.new()
