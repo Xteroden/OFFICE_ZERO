@@ -55,7 +55,6 @@ func _build_city() -> void:
     ground.material_override = ground_material
     add_child(ground)
 
-    # Physical road surface: the player must always have a solid floor.
     var floor_body := StaticBody3D.new()
     floor_body.position.y = -0.5
     var floor_collision := CollisionShape3D.new()
@@ -73,7 +72,6 @@ func _build_city() -> void:
     _add_city_details()
 
 func _add_city_details() -> void:
-    # Sidewalks and curbs along the main avenue.
     for side in [-1.0, 1.0]:
         var sidewalk := MeshInstance3D.new()
         var sidewalk_mesh := BoxMesh.new()
@@ -93,7 +91,6 @@ func _add_city_details() -> void:
         curb.material_override = pavement
         add_child(curb)
 
-    # Repeating street lamps with visible poles and light heads.
     for z in range(-112, 38, 22):
         for side in [-1.0, 1.0]:
             var pole := MeshInstance3D.new()
@@ -129,7 +126,6 @@ func _add_city_details() -> void:
             lamp.material_override = lamp_mat
             add_child(lamp)
 
-    # Road edge markings and pedestrian crossing near the starting area.
     var marking_mat := StandardMaterial3D.new()
     marking_mat.albedo_color = Color(0.78, 0.80, 0.76)
     marking_mat.roughness = 0.82
@@ -182,5 +178,6 @@ func _build_player() -> void:
 
 func _build_hud() -> void:
     hud = CanvasLayer.new()
+    hud.name = "HUD"
     hud.set_script(load("res://scripts/hud.gd"))
     add_child(hud)
