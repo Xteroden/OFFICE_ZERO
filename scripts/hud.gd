@@ -31,6 +31,7 @@ var look_last := Vector2.ZERO
 var look_delta := Vector2.ZERO
 var jump_requested := false
 var aim_enabled := false
+var sprint_enabled := false
 var joystick_base: Vector2
 var joystick_knob: Control
 var aim_button: Button
@@ -77,7 +78,7 @@ func _input(event: InputEvent) -> void:
             # Capture one finger anywhere in the lower-left control zone.
             if joystick_finger == -1 and event.position.x < screen.x * 0.48 and event.position.y > screen.y * 0.38:
                 joystick_finger = event.index
-                joystick_base = Vector2(92.0, screen.y - 94.0)
+                joystick_base = Vector2(102.0, screen.y - 110.0)
                 _update_joystick(event.position)
             elif look_finger == -1 and event.position.x >= screen.x * 0.42 and event.position.y > screen.y * 0.18:
                 look_finger = event.index
@@ -111,6 +112,9 @@ func _reset_joystick() -> void:
 
 func get_move_vector() -> Vector2:
     return move_vector
+
+func is_sprinting() -> bool:
+    return sprint_enabled
 
 func set_player_debug(value: Vector3, found: bool) -> void:
     player_velocity = value
@@ -232,11 +236,7 @@ func _build_hud() -> void:
     mission_col.add_child(_label("REACH THE COMPLEX", 13, WHITE))
     mission.add_child(mission_col)
 
-    var vitals := _panel(root, Rect2(18, 0, 248, 78))
-    vitals.anchor_top = 1.0
-    vitals.anchor_bottom = 1.0
-    vitals.offset_top = -96
-    vitals.offset_bottom = -18
+    var vitals := _panel(root, Rect2(18, 122, 248, 78))
     var vital_col := VBoxContainer.new()
     vital_col.add_theme_constant_override("separation", 3)
     vitals.add_child(vital_col)
@@ -284,31 +284,21 @@ func _build_hud() -> void:
         reticle.add_child(mark)
 
     _build_joystick(root)
-    var debug_panel := _panel(root, Rect2(0, -126, 360, 42), 8)
-    debug_panel.anchor_left = 0.5
-    debug_panel.anchor_right = 0.5
-    debug_panel.anchor_top = 1.0
-    debug_panel.anchor_bottom = 1.0
-    debug_panel.offset_left = -180
-    debug_panel.offset_right = 180
-    debug_panel.offset_top = -126
-    debug_panel.offset_bottom = -84
-    debug_label = _label("HUD WAITING FOR PLAYER", 9, CYAN)
-    debug_panel.add_child(debug_label)
-    _make_button(root, "FIRE", Vector2(-94, -166), 72, _on_fire)
-    aim_button = _make_button(root, "AIM", Vector2(-174, -246), 62, _on_aim)
-    _make_button(root, "JUMP", Vector2(-94, -246), 62, func(): jump_requested = true)
-    _make_button(root, "RELOAD", Vector2(-174, -166), 62, func(): pass)
+    _make_button(root, "FIRE", Vector2(-92, -174), 82, _on_fire)
+    aim_button = _make_button(root, "AIM", Vector2(-252, -206), 60, _on_aim)
+    _make_button(root, "JUMP", Vector2(-176, -252), 64, func(): jump_requested = true)
+    _make_button(root, "RELOAD", Vector2(-176, -166), 58, func(): pass)
+    _make_button(root, "SPRINT", Vector2(-92, -270), 62, _on_sprint)
 
 func _build_joystick(root: Control) -> void:
     var base := PanelContainer.new()
-    base.position = Vector2(24, -174)
+    base.position = Vector2(32, -180)
     base.anchor_top = 1.0
     base.anchor_bottom = 1.0
     base.size = Vector2(140, 140)
     var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.02, 0.06, 0.08, 0.50)
-    style.border_color = Color(CYAN, 0.55)
+    style.bg_color = Color(0.10, 0.11, 0.12, 0.42)
+    style.border_color = Color(0.82, 0.86, 0.88, 0.52)
     style.set_border_width_all(2)
     style.set_corner_radius_all(70)
     base.add_theme_stylebox_override("panel", style)
@@ -318,8 +308,8 @@ func _build_joystick(root: Control) -> void:
     joystick_knob.position = Vector2(38, 38)
     joystick_knob.size = Vector2(64, 64)
     var knob_style := StyleBoxFlat.new()
-    knob_style.bg_color = Color(0.18, 0.72, 0.82, 0.60)
-    knob_style.border_color = Color(0.75, 0.96, 1.0, 0.85)
+    knob_style.bg_color = Color(0.62, 0.67, 0.70, 0.56)
+    knob_style.border_color = Color(0.94, 0.96, 0.97, 0.82)
     knob_style.set_border_width_all(2)
     knob_style.set_corner_radius_all(32)
     joystick_knob.add_theme_stylebox_override("panel", knob_style)
@@ -350,6 +340,9 @@ func _make_button(root: Control, caption: String, offset: Vector2, diameter: int
     button.pressed.connect(callback)
     root.add_child(button)
     return button
+
+func _on_sprint() -> void:
+    sprint_enabled = not sprint_enabled
 
 func _on_fire() -> void:
     fire_pressed.emit()
