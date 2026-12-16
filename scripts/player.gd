@@ -78,7 +78,8 @@ func _physics_process(delta: float) -> void:
     direction.y = 0.0
     direction = direction.normalized()
 
-    var speed := RUN_SPEED if Input.is_key_pressed(KEY_SHIFT) else WALK_SPEED
+    var touch_sprint := hud.is_sprinting() if hud and is_instance_valid(hud) and hud.has_method("is_sprinting") else false
+    var speed := RUN_SPEED if (Input.is_key_pressed(KEY_SHIFT) or touch_sprint) else WALK_SPEED
     if aiming:
         speed *= 0.72
 
