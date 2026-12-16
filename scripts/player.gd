@@ -31,6 +31,11 @@ func _connect_hud() -> void:
     var scene_root := get_parent()
     if scene_root:
         hud = scene_root.get_node_or_null("HUD")
+        if hud == null:
+            for child in scene_root.get_children():
+                if child.has_method("get_move_vector"):
+                    hud = child
+                    break
     if hud:
         if hud.has_signal("fire_pressed"):
             hud.fire_pressed.connect(_on_fire_pressed)
