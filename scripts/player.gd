@@ -8,15 +8,12 @@ var look_sensitivity := 0.0025
 var hud: Node
 var camera: Camera3D
 var aiming := false
+var hud_connected := false
 
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     camera = get_node_or_null("Camera3D")
-    hud = get_parent().get_node_or_null("HUD")
-    if hud and hud.has_signal("fire_pressed"):
-        hud.fire_pressed.connect(_on_fire_pressed)
-    if hud and hud.has_signal("aim_changed"):
-        hud.aim_changed.connect(_on_aim_changed)
+    _connect_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -27,7 +24,20 @@ func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("ui_cancel"):
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+func _connect_hud() -> void:
+    if hud_connected:
+        return
+    hud = get_parent().get_node_or_null("HUD")
+    if hud:
+        if hud.has_signal("fire_pressed"):
+            hud.fire_pressed.connect(_on_fire_pressed)
+        if hud.has_signal("aim_changed"):
+            hud.aim_changed.connect(_on_aim_changed)
+        hud_connected = true
+
 func _physics_process(delta: float) -> void:
+    if not hud_connected:
+        _connect_hud()
     if not is_on_floor():
         velocity.y -= gravity * delta
 
