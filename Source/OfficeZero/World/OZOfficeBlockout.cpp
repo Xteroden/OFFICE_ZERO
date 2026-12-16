@@ -2,7 +2,6 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "UObject/ConstructorHelpers.h"
 AOZOfficeBlockout::AOZOfficeBlockout()
 {
     PrimaryActorTick.bCanEverTick = false;
@@ -31,10 +30,10 @@ void AOZOfficeBlockout::OnConstruction(const FTransform& Transform)
 }
 void AOZOfficeBlockout::AddCube(const FVector& Location, const FVector& Scale)
 {
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(TEXT("/Engine/BasicShapes/Cube.Cube"));
-    if (!CubeFinder.Succeeded()) return;
+    UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+    if (!Cube) return;
     UStaticMeshComponent* Mesh = NewObject<UStaticMeshComponent>(this);
-    Mesh->SetStaticMesh(CubeFinder.Object);
+    Mesh->SetStaticMesh(Cube);
     Mesh->SetMobility(EComponentMobility::Static);
     Mesh->SetupAttachment(SceneRoot);
     Mesh->SetRelativeLocation(Location);
