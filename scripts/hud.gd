@@ -35,6 +35,7 @@ var sprint_enabled := false
 var joystick_base: Vector2
 var joystick_knob: Control
 var aim_button: Button
+var action_buttons: Array[Control] = []
 
 const PANEL := Color(0.025, 0.045, 0.065, 0.90)
 const PANEL_LINE := Color(0.12, 0.62, 0.72, 0.72)
@@ -80,7 +81,7 @@ func _input(event: InputEvent) -> void:
                 joystick_finger = event.index
                 joystick_base = Vector2(102.0, screen.y - 110.0)
                 _update_joystick(event.position)
-            elif look_finger == -1 and event.position.x >= screen.x * 0.42 and event.position.y > screen.y * 0.18:
+            elif look_finger == -1 and event.position.x >= screen.x * 0.48 and event.position.y > screen.y * 0.18 and not _is_action_button_at(event.position):
                 look_finger = event.index
                 look_last = event.position
         else:
@@ -97,6 +98,12 @@ func _input(event: InputEvent) -> void:
         elif event.index == look_finger:
             look_delta += event.position - look_last
             look_last = event.position
+
+func _is_action_button_at(position: Vector2) -> bool:
+    for control in action_buttons:
+        if is_instance_valid(control) and control.get_global_rect().has_point(position):
+            return true
+    return false
 
 func _update_joystick(position: Vector2) -> void:
     var offset := position - joystick_base
@@ -339,6 +346,7 @@ func _make_button(root: Control, caption: String, offset: Vector2, diameter: int
     button.add_theme_stylebox_override("pressed", pressed)
     button.pressed.connect(callback)
     root.add_child(button)
+    action_buttons.append(button)
     return button
 
 func _on_sprint() -> void:
