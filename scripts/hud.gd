@@ -11,6 +11,8 @@ var armor := 100
 var xp_bar: ProgressBar
 var health_bar: ProgressBar
 var armor_bar: ProgressBar
+var health_value_label: Label
+var armor_value_label: Label
 var stats_label: Label
 var xp_value_label: Label
 var monitor_fps: Label
@@ -220,9 +222,19 @@ func _build_hud() -> void:
     var vital_col := VBoxContainer.new()
     vital_col.add_theme_constant_override("separation", 3)
     vitals.add_child(vital_col)
-    vital_col.add_child(_label("HEALTH", 8, MUTED))
+    var health_row := HBoxContainer.new()
+    health_row.add_child(_label("HEALTH", 9, MUTED))
+    health_row.add_spacer(false)
+    health_value_label = _label("100", 9, WHITE)
+    health_row.add_child(health_value_label)
+    vital_col.add_child(health_row)
     health_bar = _bar(vital_col, Color(0.22, 0.86, 0.61), 218)
-    vital_col.add_child(_label("ARMOR", 8, MUTED))
+    var armor_row := HBoxContainer.new()
+    armor_row.add_child(_label("ARMOR", 9, MUTED))
+    armor_row.add_spacer(false)
+    armor_value_label = _label("100", 9, WHITE)
+    armor_row.add_child(armor_value_label)
+    vital_col.add_child(armor_row)
     armor_bar = _bar(vital_col, CYAN, 218)
 
     var weapon := _panel(root, Rect2(0, 0, 190, 62))
@@ -319,6 +331,14 @@ func _on_aim() -> void:
     if aim_button:
         aim_button.text = "AIM ON" if aim_enabled else "AIM"
 
+func set_health(value: int) -> void:
+    health = clampi(value, 0, 100)
+    _refresh_stats()
+
+func set_armor(value: int) -> void:
+    armor = clampi(value, 0, 100)
+    _refresh_stats()
+
 func add_xp(amount: int) -> void:
     xp += amount
     while level < 50 and xp >= level * 100:
@@ -339,3 +359,7 @@ func _refresh_stats() -> void:
         health_bar.value = health
     if is_instance_valid(armor_bar):
         armor_bar.value = armor
+    if is_instance_valid(health_value_label):
+        health_value_label.text = str(health)
+    if is_instance_valid(armor_value_label):
+        armor_value_label.text = str(armor)
