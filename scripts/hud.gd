@@ -37,6 +37,7 @@ const MUTED := Color(0.58, 0.70, 0.77)
 const WHITE := Color(0.94, 0.97, 1.0)
 
 func _ready() -> void:
+    process_mode = Node.PROCESS_MODE_ALWAYS
     add_to_group("game_hud")
     _build_hud()
     _build_monitor()
