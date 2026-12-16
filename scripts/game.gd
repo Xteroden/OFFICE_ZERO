@@ -6,8 +6,8 @@ var hud: CanvasLayer
 func _ready() -> void:
     _setup_atmosphere()
     _build_city()
-    _build_player()
     _build_hud()
+    _build_player()
 
 func _setup_atmosphere() -> void:
     var world := WorldEnvironment.new()
