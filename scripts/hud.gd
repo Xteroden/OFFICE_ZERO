@@ -214,13 +214,13 @@ func _build_hud() -> void:
 
     var weapon := _panel(root, Rect2(0, 0, 196, 78))
     weapon.anchor_left = 1.0
-    weapon.anchor_top = 1.0
+    weapon.anchor_top = 0.0
     weapon.anchor_right = 1.0
-    weapon.anchor_bottom = 1.0
+    weapon.anchor_bottom = 0.0
     weapon.offset_left = -218
-    weapon.offset_top = -96
+    weapon.offset_top = 96
     weapon.offset_right = -22
-    weapon.offset_bottom = -18
+    weapon.offset_bottom = 174
     var weapon_col := VBoxContainer.new()
     weapon_col.add_child(_label("WEAPON", 8, MUTED))
     weapon_col.add_child(_label("ASSAULT RIFLE", 14, WHITE))
@@ -314,8 +314,8 @@ func _make_button(root: Control, caption: String, offset: Vector2, right: bool, 
     button.size = Vector2(diameter, diameter)
     button.anchor_left = 1.0 if right else 0.0
     button.anchor_right = 1.0 if right else 0.0
-    button.anchor_top = 0.0
-    button.anchor_bottom = 0.0
+    button.anchor_top = 1.0 if caption != "Ⅱ" else 0.0
+    button.anchor_bottom = 1.0 if caption != "Ⅱ" else 0.0
     button.position = offset
     _style_round_button(button, diameter)
     root.add_child(button)
